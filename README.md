@@ -15,8 +15,7 @@ cd jOOQ-mcve
 ### If using Maven
 
 ```
-cd <relevant module>
-mvn verify
+./mvnw -pl <relevant module> -am verify
 ```
 
 ### If using Gradle
@@ -24,6 +23,10 @@ mvn verify
 ```
 ./gradlew :<relevant subproject>:check
 ```
+
+Please build only the module you need. Building all modules starts several database containers, and downloads every JDBC driver and database image.
+
+Both wrappers (`./mvnw` and `./gradlew`) download the build tool once and cache it in `~/.m2/wrapper` or `~/.gradle/wrapper`. You can also use your own `mvn` or `gradle` installation.
 
 ## How to prepare your MCVE
 
@@ -66,7 +69,7 @@ When you've set up your MCVE, run these statements again:
 ### Using Maven
 
 ```
-mvn clean verify
+./mvnw -pl <relevant module> -am clean verify
 ```
 
 ### Using Gradle
@@ -74,6 +77,17 @@ mvn clean verify
 ```
 ./gradlew :<relevant subproject>:check
 ```
+
+## Please keep your dependency caches
+
+Dependencies, including jOOQ, are downloaded from Maven Central (and from https://repo.jooq.org for the commercial editions). Released artifacts never change, so they only need to be downloaded once:
+
+- Don't delete `~/.m2/repository` or `~/.gradle/caches`, and don't use `-U` / `--refresh-dependencies` unless you're testing a new snapshot.
+- After the first successful build, you can work offline: `./mvnw -o ...` or `./gradlew --offline ...`.
+- If you run this project in a container, dev container, cloud IDE, or AI coding agent sandbox, mount a persistent volume for `~/.m2` (Maven) or `~/.gradle` (Gradle), or point the build to your organisation's repository manager.
+- If you run this project on CI (e.g. on your fork), enable dependency caching, e.g. `cache: maven` or `cache: gradle` in `actions/setup-java`.
+
+See also: https://www.jooq.org/doc/latest/manual/getting-started/getting-jooq/getting-jooq-caching/
 
 ## How to submit your MCVE
 
